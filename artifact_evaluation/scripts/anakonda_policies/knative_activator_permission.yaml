@@ -1,0 +1,46 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: knative-activator-node-reader
+rules:
+- apiGroups: [""]
+  resources: ["nodes"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: knative-activator-node-reader
+subjects:
+- kind: ServiceAccount
+  name: activator
+  namespace: knative-serving
+roleRef:
+  kind: ClusterRole
+  name: knative-activator-node-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: activator-read-anakonda-secret
+  namespace: anakonda
+rules:
+- apiGroups: [""]
+  resources: ["secrets"]
+  resourceNames: ["anakonda-certs"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: activator-read-anakonda-secret
+  namespace: anakonda
+subjects:
+- kind: ServiceAccount
+  name: activator
+  namespace: knative-serving
+roleRef:
+  kind: Role
+  name: activator-read-anakonda-secret
+  apiGroup: rbac.authorization.k8s.io
