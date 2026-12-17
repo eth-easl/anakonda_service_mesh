@@ -1,0 +1,9 @@
+{
+    "cp_node" : "hp044",
+    "excluded_nodes": [
+        "hp044", 
+        "hp074"
+    ],
+    "physical_core_count": 10,
+    "dram_size_gb": 64
+}

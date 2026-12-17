@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anakonda-rate-limiting-redis
+  namespace: anakonda
+  labels:
+    app: anakonda-rate-limiting-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anakonda-rate-limiting-redis
+  template:
+    metadata:
+      labels:
+        app: anakonda-rate-limiting-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7
+          args: ["--bind", "0.0.0.0", "--port", "10379"]
+          ports:
+            - containerPort: 10379
+              name: redis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anakonda-rate-limiting-redis
+  namespace: anakonda
+spec:
+  type: NodePort
+  selector:
+    app: anakonda-rate-limiting-redis
+  ports:
+    - name: redis
+      port: 10379
+      targetPort: 10379
+      nodePort: 30379
